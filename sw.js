@@ -1,5 +1,5 @@
 // Savia: guarda el juego en el móvil para jugar sin conexión.
-const CACHE = 'savia-v23';
+const CACHE = 'savia-v24';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -12,7 +12,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // La página: primero la red (para recibir actualizaciones), si no hay cobertura, la copia guardada.
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
+    const esJuego = /\/(index\.html)?$/.test(url.pathname) && !url.pathname.includes('/historias-bajo-la-luna/');
+    e.respondWith(fetch(e.request).then(r => { if (esJuego) { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); } return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }
